@@ -24,6 +24,14 @@
         </button>
       </div>
 
+      <div class="season-picker">
+        <app-season-switcher
+          [seasons]="(seasons$ | async) ?? []"
+          [selectedSeasonId]="(effectiveSeasonId$ | async) ?? ''"
+          (selectedSeasonIdChange)="selectSeason($event)"
+        ></app-season-switcher>
+      </div>
+
       <div class="profile-stats">
         <div class="stat-card">
           <span class="stat-value">{{ profile.MTC }}</span>
@@ -58,14 +66,6 @@
             <p class="info-text">Vous n'êtes inscrit à aucun jeu</p>
           </ng-template>
         </ng-container>
-      </div>
-
-      <div class="season-picker">
-        <app-season-switcher
-          [seasons]="(seasons$ | async) ?? []"
-          [selectedSeasonId]="(effectiveSeasonId$ | async) ?? ''"
-          (selectedSeasonIdChange)="selectSeason($event)"
-        ></app-season-switcher>
       </div>
 
       <!-- Section de l'historique des inscriptions passées -->

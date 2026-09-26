@@ -86,8 +86,12 @@ export class ProfileComponent {
     // reflète automatiquement une connexion réussie une fois traitée là-bas.
 
     // La logique pour le profil et le classement reste la même
-    this.userProfileWithRank$ = this.user$.pipe(
-      switchMap((user) => {
+    this.userProfileWithRank$ = combineLatest([
+      this.user$,
+      this.effectiveSeasonId$,
+      this.seasonService.currentSeason$,
+    ]).pipe(
+      switchMap(([user, seasonId, currentSeason]) => {
         if (!user || !user.email) {
           return of(null);
         }
@@ -96,14 +100,15 @@ export class ProfileComponent {
           idField: 'id',
         }) as Observable<UserProfile>;
 
-        const usersCollectionRef = collection(this.firestore, 'users');
-        const rankedUsersQuery = query(
-          usersCollectionRef,
-          orderBy('Points', 'desc')
-        );
-        const rankedUsers$ = collectionData(rankedUsersQuery, {
-          idField: 'id',
-        }) as Observable<UserProfile[]>;
+        // Saison en cours : points live ; saison passée : snapshot figé.
+        const isCurrentSeason = !seasonId || seasonId === currentSeason?.id;
+        const rankingPath = isCurrentSeason
+          ? 'users'
+          : `seasons/${seasonId}/classement`;
+        const rankedUsers$ = collectionData(
+          query(collection(this.firestore, rankingPath), orderBy('Points', 'desc')),
+          { idField: 'id' }
+        ) as Observable<UserProfile[]>;
 
         return combineLatest([userProfile$, rankedUsers$]).pipe(
           map(([profile, rankedUsers]) => {
@@ -111,12 +116,16 @@ export class ProfileComponent {
               console.error("Profil non trouvé pour l'email:", user.email);
               return null;
             }
-            const rankableUsers = rankedUsers.filter(
-              (u) => u.id !== RANKING_EXCLUDED_EMAIL
-            );
-            const rank =
-              rankableUsers.findIndex((u) => u.id === profile.id) + 1;
-            return { ...profile, rank };
+            const rankableUsers = isCurrentSeason
+              ? rankedUsers.filter((u) => u.id !== RANKING_EXCLUDED_EMAIL)
+              : rankedUsers;
+            const seasonEntry = rankableUsers.find((u) => u.id === profile.id);
+            const rankIndex = rankableUsers.findIndex((u) => u.id === profile.id);
+            return {
+              ...profile,
+              Points: isCurrentSeason ? profile.Points : seasonEntry?.Points ?? 0,
+              rank: rankIndex + 1,
+            };
           })
         );
       })
