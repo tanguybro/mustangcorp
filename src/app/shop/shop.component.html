@@ -112,13 +112,21 @@
   </section>
 
   <h2 class="section-title">Jeux</h2>
+  <div class="promo-banner" *ngIf="promoActive">
+    🎄 {{ promo.label }} : tous les articles à -{{ promo.discount * 100 }}%
+    jusqu'au {{ promo.endsAt.getTime() - 1 | date : 'd MMMM' : '' : 'fr-FR' }} !
+  </div>
   <div class="article-grid" *ngIf="articles$ | async as articles; else loading">
     <div class="article-card" *ngFor="let article of articles">
       <img class="article-image" [src]="article.Image" [alt]="article.Nom" />
       <div class="article-content">
         <div class="article-info">
           <h3 class="article-name">{{ article.Nom }}</h3>
-          <p class="article-price">{{ article.Prix }} MTC</p>
+          <p class="article-price" *ngIf="!promoActive">{{ article.Prix }} MTC</p>
+          <p class="article-price" *ngIf="promoActive">
+            <span class="old-price">{{ article.Prix }} MTC</span>
+            <span class="promo-price">{{ promoPrice(article.Prix) }} MTC</span>
+          </p>
         </div>
         <button class="buy-button" (click)="onBuyClick()">Acheter</button>
       </div>

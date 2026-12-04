@@ -13,6 +13,7 @@ import {
 import { Auth, authState } from '@angular/fire/auth';
 import { Observable, of } from 'rxjs';
 import { switchMap, map } from 'rxjs/operators';
+import { SHOP_PROMO } from '../shared/constants';
 
 interface Article {
   id?: string;
@@ -38,6 +39,13 @@ export class ShopComponent {
   private auth: Auth = inject(Auth);
   articles$: Observable<Article[]>;
   userMtc$: Observable<number | null>;
+
+  readonly promo = SHOP_PROMO;
+  readonly promoActive = Date.now() < SHOP_PROMO.endsAt.getTime();
+
+  promoPrice(prix: number): number {
+    return Math.ceil(Number(prix) * (1 - SHOP_PROMO.discount));
+  }
 
   constructor() {
     const articleCollection = collection(this.firestore, 'shop');
