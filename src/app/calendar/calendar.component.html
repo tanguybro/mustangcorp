@@ -1,4 +1,7 @@
 <div class="calendar-container">
+<a *ngIf="promoActive" routerLink="/shop" class="promo-banner">
+  🎄 {{ promo.label }} : tous les articles de la boutique à -{{ promo.discount * 100 }}% →
+</a>
 <div class="season-picker">
   <app-season-switcher
     [seasons]="(seasons$ | async) ?? []"

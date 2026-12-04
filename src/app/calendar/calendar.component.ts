@@ -1,6 +1,6 @@
 import { Component, inject, ChangeDetectorRef, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   trigger,
   state,
@@ -25,7 +25,7 @@ import {
 import { Auth, User } from '@angular/fire/auth';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { FREE_REGISTRATION_EMAIL } from '../shared/constants';
+import { FREE_REGISTRATION_EMAIL, SHOP_PROMO } from '../shared/constants';
 import { Season, SeasonService } from '../shared/season.service';
 import { SeasonSwitcherComponent } from '../shared/season-switcher/season-switcher.component';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '../shared/calendar-link';
@@ -69,7 +69,7 @@ interface EventsData {
 @Component({
   selector: 'app-calendar',
   standalone: true,
-  imports: [CommonModule, SeasonSwitcherComponent],
+  imports: [CommonModule, RouterLink, SeasonSwitcherComponent],
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.css'],
   animations: [
@@ -103,6 +103,8 @@ export class CalendarComponent implements OnInit {
   public selectedEventId: string | null = null;
   public isTogglingRegistration: Record<string, boolean> = {};
   public addToCalendarMenuEventId: string | null = null;
+  public readonly promo = SHOP_PROMO;
+  public readonly promoActive = Date.now() < SHOP_PROMO.endsAt.getTime();
 
   // '' = saison en cours (défaut)
   private selectedSeasonId$ = new BehaviorSubject<string>('');
